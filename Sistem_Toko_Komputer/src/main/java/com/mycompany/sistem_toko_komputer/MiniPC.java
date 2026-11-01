@@ -1,14 +1,13 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.sistem_toko_komputer;
 
 public class MiniPC extends Komputer implements DapatGaransi {
     private double beratKg;
 
-    public MiniPC(String nama, String processor, String kartuGrafis, int ram, int ssd, double harga, double beratKg) {
+    public MiniPC(String nama, String processor, String kartuGrafis, int ram, int ssd, double harga, double beratKg) throws Exception {
         super(nama, processor, kartuGrafis, ram, ssd, harga);
+        if (beratKg <= 0) {
+            throw new Exception("Berat Mini PC harus lebih dari 0 Kg!");
+        }
         this.beratKg = beratKg;
     }
 
