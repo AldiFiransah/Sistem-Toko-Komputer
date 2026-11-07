@@ -1,39 +1,32 @@
 package com.mycompany.sistem_toko_komputer;
 
-public class PCDesktop extends Komputer implements DapatDiupgrade {
+public class PCDesktop extends Komputer implements DapatDiupgrade, DapatGaransi {
     private String tipeCasing;
 
-    public PCDesktop(String nama, String processor, String kartuGrafis, int ram, int ssd, double harga, String tipeCasing) throws Exception {
-        super(nama, processor, kartuGrafis, ram, ssd, harga);
-        if (tipeCasing == null || tipeCasing.trim().isEmpty()) {
-            throw new Exception("Tipe casing tidak boleh kosong!");
-        }
+    public PCDesktop(String nama, String processor, String gpu, int ram, int ssd, double harga, String tipeCasing) throws Exception {
+        super(nama, processor, gpu, ram, ssd, harga);
         this.tipeCasing = tipeCasing;
     }
 
-    public String getTipeCasing() { return this.tipeCasing; }
-    public void setTipeCasing(String tipeCasing) { this.tipeCasing = tipeCasing; }
-
     @Override
     public void tampilkanInfo() {
-        System.out.print("[PC Desktop] ");
         super.tampilkanInfo();
-        System.out.printf("          -> Spesifikasi Tambahan: Tipe Casing %s%n", this.tipeCasing);
+        System.out.println("   -> [Tipe: PC Desktop] Casing: " + tipeCasing);
     }
 
     @Override
     public void caraPakai() {
-        System.out.println("          -> Info Pakai: Hubungkan kabel daya ke PSU, colok monitor ke GPU, lalu tekan tombol power.");
-    }
-
-    @Override
-    public void hitungBiayaLayanan() {
-        System.out.println("          -> Biaya Layanan Service: Rp 200.000 / unit (termasuk manajemen kabel dan pembersihan).");
+        System.out.println("Cara Pakai: Pastikan kabel power terhubung ke stopkontak, lalu tekan tombol power di casing.");
     }
 
     @Override
     public void upgradeRAM(int tambahanRAM) {
         this.ram += tambahanRAM;
-        System.out.println("          -> [UPGRADE] Berhasil menambah RAM sebesar " + tambahanRAM + " GB. Total RAM sekarang: " + this.ram + " GB.");
+        System.out.println("Status: RAM PC Desktop diupgrade menjadi " + this.ram + "GB.");
+    }
+
+    @Override
+    public void klaimGaransi() {
+        System.out.println("Status: Garansi resmi PC Desktop aktif selama 3 Tahun.");
     }
 }
