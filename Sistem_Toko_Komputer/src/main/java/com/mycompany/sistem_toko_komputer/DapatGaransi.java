@@ -4,6 +4,7 @@
  */
 package com.mycompany.sistem_toko_komputer;
 
+// Interface sebagai kontrak layanan garansi resmi pada produk komputer
 public interface DapatGaransi {
     void klaimGaransi();
 }

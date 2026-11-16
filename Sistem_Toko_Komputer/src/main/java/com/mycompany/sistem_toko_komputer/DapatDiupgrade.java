@@ -4,6 +4,7 @@
  */
 package com.mycompany.sistem_toko_komputer;
 
+// Interface sebagai kontrak kemampuan upgrade komponen pada unit komputer
 public interface DapatDiupgrade {
     void upgradeRAM(int tambahanRAM);
 }
