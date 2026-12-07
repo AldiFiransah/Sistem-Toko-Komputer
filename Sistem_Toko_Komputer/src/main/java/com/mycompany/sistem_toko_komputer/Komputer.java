@@ -1,6 +1,7 @@
 package com.mycompany.sistem_toko_komputer;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 
 public abstract class Komputer implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -13,9 +14,14 @@ public abstract class Komputer implements Serializable {
     protected int ssd;
     protected double harga;
 
+    protected String kategori = "Umum";
+    protected LocalDate tanggalMasuk;
+    protected String catatan = "-";
+    protected boolean siapJual = true;
+
     public Komputer(String nama, String processor, String kartuGrafis, int ram, int ssd, double harga) throws Exception {
         if (ram <= 0 || ssd <= 0 || harga < 0) {
-            throw new Exception("RAM, SSD, dan harga tidak valid.");
+            throw new IllegalArgumentException("RAM dan SSD harus > 0, harga tidak boleh negatif.");
         }
         this.nama = nama;
         this.processor = processor;
@@ -26,29 +32,24 @@ public abstract class Komputer implements Serializable {
         totalKomputerBerhasilDibuat++;
     }
 
-    public String getNama() {
-        return nama;
-    }
+    public String getNama() { return nama; }
+    public String getProcessor() { return processor; }
+    public String getKartuGrafis() { return kartuGrafis; }
+    public int getRam() { return ram; }
+    public int getSsd() { return ssd; }
+    public double getHarga() { return harga; }
 
-    public String getProcessor() {
-        return processor;
-    }
+    public String getKategori() { return (kategori == null) ? "Umum" : kategori; }
+    public void setKategori(String kategori) { this.kategori = kategori; }
 
-    public String getKartuGrafis() {
-        return kartuGrafis;
-    }
+    public LocalDate getTanggalMasuk() { return tanggalMasuk; }
+    public void setTanggalMasuk(LocalDate tanggalMasuk) { this.tanggalMasuk = tanggalMasuk; }
 
-    public int getRam() {
-        return ram;
-    }
+    public String getCatatan() { return (catatan == null || catatan.isBlank()) ? "-" : catatan; }
+    public void setCatatan(String catatan) { this.catatan = catatan; }
 
-    public int getSsd() {
-        return ssd;
-    }
-
-    public double getHarga() {
-        return harga;
-    }
+    public boolean isSiapJual() { return siapJual; }
+    public void setSiapJual(boolean siapJual) { this.siapJual = siapJual; }
 
     public String getInfoTeks() {
         return String.format(
@@ -57,7 +58,16 @@ public abstract class Komputer implements Serializable {
         );
     }
 
-    public abstract void tampilkanInfo();
+    public String getDetailLengkap() {
+        String tgl = (tanggalMasuk != null) ? tanggalMasuk.toString() : "-";
+        String status = siapJual ? "Siap dijual" : "Arsip / display";
+        return getInfoTeks()
+                + "\nKategori     : " + getKategori()
+                + "\nTanggal Masuk: " + tgl
+                + "\nStatus       : " + status
+                + "\nCatatan      : " + getCatatan();
+    }
 
+    public abstract void tampilkanInfo();
     public abstract void caraPakai();
 }

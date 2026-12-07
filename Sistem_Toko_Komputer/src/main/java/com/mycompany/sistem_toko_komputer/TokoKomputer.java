@@ -210,4 +210,33 @@ public class TokoKomputer {
         }
         return sb.toString();
     }
+    public void setNamaToko(String namaToko) {
+    this.namaToko = namaToko;
+}
+
+public boolean isIdPelangganTerdaftar(String id) {
+    return dataPelanggan.containsKey(id);
+}
+
+public ArrayList<Pelanggan> getDaftarPelangganList() {
+    return new ArrayList<>(this.dataPelanggan.values());
+}
+
+public void hapusKomputer(int index) {
+    if (index < 0 || index >= daftarKomputer.size()) {
+        throw new IndexOutOfBoundsException("Indeks unit tidak valid.");
+    }
+    daftarKomputer.remove(index);
+    Komputer.totalKomputerBerhasilDibuat = daftarKomputer.size();
+}
+
+public Komputer cariKomputerObjek(String nama) throws ProdukTidakDitemukanException {
+    for (Komputer k : daftarKomputer) {
+        if (k.getNama().equalsIgnoreCase(nama.trim())) {
+            return k;
+        }
+    }
+    throw new ProdukTidakDitemukanException(
+            "Unit dengan nama '" + nama + "' tidak terdaftar di sistem toko.");
+}
 }
