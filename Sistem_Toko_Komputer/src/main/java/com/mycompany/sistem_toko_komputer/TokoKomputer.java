@@ -1,61 +1,99 @@
 package com.mycompany.sistem_toko_komputer;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Scanner;
 
-// Class pengelola struktur data koleksi ArrayList & HashMap
 public class TokoKomputer {
     private String namaToko;
+    private LayananService areaService;
     private ArrayList<Komputer> daftarKomputer;
     private HashMap<String, Pelanggan> dataPelanggan;
 
     public TokoKomputer(String namaToko) {
         this.namaToko = namaToko;
+        this.areaService = new LayananService("Pusat Servis & Hardware", 15);
         this.daftarKomputer = new ArrayList<>();
         this.dataPelanggan = new HashMap<>();
+        isiDataDefault();
     }
 
-    public String getNamaToko() {
-        return namaToko;
-    }
-
-    public ArrayList<Komputer> getDaftarKomputer() {
-        return daftarKomputer;
-    }
-
-    public HashMap<String, Pelanggan> getDataPelanggan() {
-        return dataPelanggan;
-    }
-
-    // Menambahkan objek komputer ke dalam ArrayList
-    public void tambahKomputer(Komputer k) {
-        daftarKomputer.add(k);
-    }
-
-    // Menambahkan objek pelanggan ke dalam HashMap dengan key idPelanggan
-    public void tambahPelanggan(Pelanggan p) {
-        dataPelanggan.put(p.getIdPelanggan(), p);
-    }
-
-    // Mengisi data awal jika aplikasi baru pertama kali dijalankan
-    public void isiDataDefault() {
+    private void isiDataDefault() {
         try {
-            daftarKomputer.add(new Laptop("Asus ROG", "Core i7 Gen 13", "RTX 4060", 16, 512, 18000000, 4000));
-            daftarKomputer.add(new Laptop("Acer Swift", "Ryzen 5 Gen 7000", "Radeon", 8, 512, 9000000, 3500));
-            daftarKomputer.add(new Laptop("Lenovo LOQ", "Core i5 Gen 12", "RTX 3050", 16, 512, 12500000, 3800));
+            daftarKomputer.add(new Laptop("Asus ROG", "Core i7 Gen 12", "RTX 4060", 16, 512, 18000000, 4000));
+            daftarKomputer.add(new Laptop("Acer Swift", "Ryzen 5 5600U", "Radeon", 8, 512, 9000000, 3500));
+            daftarKomputer.add(new Laptop("Lenovo Legion", "Core i7 Gen 12", "RTX 3060", 16, 512, 12500000, 5000));
             daftarKomputer.add(new PCDesktop("Rakitan Gaming", "Core i5 Gen 12", "GTX 1650", 16, 512, 7500000, "ATX Mid Tower"));
-            daftarKomputer.add(new PCDesktop("Workstation Pro", "Core i9 Gen 14", "RTX 4090", 64, 2048, 45000000, "ATX Full Tower"));
-
-            dataPelanggan.put("P01", new Pelanggan("P01", "Aldi Firansah"));
-            dataPelanggan.put("P02", new Pelanggan("P02", "Budi Santoso"));
+            daftarKomputer.add(new PCDesktop("Workstation Pro", "Core i9 Gen 13", "RTX 4090", 64, 2048, 45000000, "ATX Full Tower"));
         } catch (Exception e) {
             System.out.println("Gagal mengisi data default: " + e.getMessage());
         }
+
+        dataPelanggan.put("P01", new Pelanggan("P01", "Aldi Firansah"));
+        dataPelanggan.put("P02", new Pelanggan("P02", "Budi Santoso"));
     }
 
-    // OBJECT SERIALIZATION: membekukan ArrayList & HashMap
+    public void bukaToko() {
+        System.out.println("\n*** Menginisialisasi sistem " + namaToko + " ***");
+        areaService.bukaLayanan();
+    }
+
+    public void tambahKomputer(Komputer k) {
+        daftarKomputer.add(k);
+        System.out.println("Sukses! Komputer berhasil ditambahkan. (Total unit: " + daftarKomputer.size() + ")");
+    }
+
+    public void lihatSemuaKomputer() {
+        if (daftarKomputer.isEmpty()) {
+            System.out.println("Belum ada unit komputer yang tersimpan.");
+            return;
+        }
+        for (int i = 0; i < daftarKomputer.size(); i++) {
+            System.out.print((i + 1) + ". ");
+            daftarKomputer.get(i).tampilkanInfo();
+        }
+    }
+
+    public void cariKomputer(String kataKunci) throws ProdukTidakDitemukanException {
+        System.out.println("Mencari komputer dengan nama/merk: " + kataKunci);
+        boolean ditemukan = false;
+        for (Komputer k : daftarKomputer) {
+            if (k.getNama().equalsIgnoreCase(kataKunci)) {
+                k.tampilkanInfo();
+                ditemukan = true;
+            }
+        }
+        if (!ditemukan) {
+            throw new ProdukTidakDitemukanException("Gagal: Komputer dengan nama '" + kataKunci + "' tidak terdaftar di sistem toko.");
+        }
+    }
+
+    public void tambahPelanggan(Pelanggan p) {
+        dataPelanggan.put(p.getIdPelanggan(), p);
+        System.out.println("Berhasil menambahkan pelanggan!");
+    }
+
+    public void cariPelanggan(String id) {
+        if (dataPelanggan.containsKey(id)) {
+            System.out.println("Ditemukan! Nama Pelanggan: " + dataPelanggan.get(id).getNama());
+        } else {
+            System.out.println("Pelanggan dengan ID '" + id + "' tidak terdaftar.");
+        }
+    }
+
+    public void lihatSemuaPelanggan() {
+        System.out.println("Total Pelanggan Terdaftar: " + dataPelanggan.size());
+        for (Pelanggan p : dataPelanggan.values()) {
+            System.out.println("- ID: " + p.getIdPelanggan() + " | Nama: " + p.getNama());
+        }
+    }
+
     public void simpanDataKeFile() {
         try {
             FileOutputStream fileKeluar = new FileOutputStream("data_toko.dat");
@@ -71,7 +109,6 @@ public class TokoKomputer {
         }
     }
 
-    // OBJECT DESERIALIZATION: membaca file biner lalu kembali ke memori
     @SuppressWarnings("unchecked")
     public void muatDataDariFile() {
         try {
@@ -84,11 +121,9 @@ public class TokoKomputer {
             FileInputStream fileMasuk = new FileInputStream(cekFile);
             ObjectInputStream mesinPembangkit = new ObjectInputStream(fileMasuk);
 
-            // Casting urutan byte
             this.daftarKomputer = (ArrayList<Komputer>) mesinPembangkit.readObject();
             this.dataPelanggan = (HashMap<String, Pelanggan>) mesinPembangkit.readObject();
 
-            // Menyinkronkan ulang variabel static 
             Komputer.totalKomputerBerhasilDibuat = this.daftarKomputer.size();
 
             mesinPembangkit.close();
@@ -98,7 +133,6 @@ public class TokoKomputer {
         }
     }
 
-    // FILE I/O READ: membaca riwayat transaksi
     public void bacaLogTransaksi() {
         System.out.println("\n--- Riwayat Log Transaksi (log_transaksi.txt) ---");
         try {
@@ -115,5 +149,65 @@ public class TokoKomputer {
         } catch (FileNotFoundException e) {
             System.out.println("Gagal membuka file log: " + e.getMessage());
         }
+    }
+
+    public String getNamaToko() {
+        return this.namaToko;
+    }
+
+    public ArrayList<Komputer> getDaftarKomputer() {
+        return this.daftarKomputer;
+    }
+
+    public HashMap<String, Pelanggan> getDataPelanggan() {
+        return this.dataPelanggan;
+    }
+
+    public Pelanggan getPelanggan(String id) {
+        return dataPelanggan.get(id);
+    }
+
+    public Komputer getKomputer(int index) {
+        return daftarKomputer.get(index);
+    }
+
+    public int getJumlahKomputer() {
+        return this.daftarKomputer.size();
+    }
+
+    public int getJumlahPelanggan() {
+        return this.dataPelanggan.size();
+    }
+
+    public String getSemuaKomputerTeks() {
+        if (daftarKomputer.isEmpty()) {
+            return "Belum ada unit komputer yang tersimpan di toko.";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < daftarKomputer.size(); i++) {
+            sb.append(i + 1).append(". ")
+              .append(daftarKomputer.get(i).getInfoTeks())
+              .append("\n");
+        }
+        return sb.toString();
+    }
+
+    public String cariKomputerLiveTeks(String kataKunci) {
+        if (kataKunci == null || kataKunci.trim().isEmpty()) {
+            return getSemuaKomputerTeks();
+        }
+        StringBuilder sb = new StringBuilder();
+        int nomor = 1;
+        for (Komputer k : daftarKomputer) {
+            if (k.getNama().toLowerCase().contains(kataKunci.trim().toLowerCase())) {
+                sb.append(nomor++).append(". ")
+                  .append(k.getInfoTeks())
+                  .append("\n");
+            }
+        }
+        if (sb.length() == 0) {
+            return "Tidak ada unit yang cocok dengan kata kunci: \"" + kataKunci + "\"";
+        }
+        return sb.toString();
     }
 }
